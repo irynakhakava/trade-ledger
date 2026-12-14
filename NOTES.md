@@ -12,8 +12,8 @@
 
 ## Next
 - Property tests for parsing, a golden-file test on the sample data, offline fixture for FX.
-- Fail clearly if Frankfurter is unreachable and no cache exists (currently raises).
+- Retry/backoff for Frankfurter (it already fails with a clear message when unreachable and uncached).
 - Configurable validation-reason priority and per-broker schema mapping.
 
 ## Time spent
-About 1 hour, including reading the task and checking the data.
+About 20 minutes of wall-clock time with an AI assistant (reading the task, checking the data, implementation, tests, notes).

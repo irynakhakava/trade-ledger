@@ -77,5 +77,20 @@ class DedupeAndFxTests(unittest.TestCase):
         self.assertEqual(fx.lookup(rates, "USD", date(2026, 4, 5)), (D(1), "2026-04-05"))
 
 
+
+class EndToEndTest(unittest.TestCase):
+    def test_sample_data_with_flat_rates(self):
+        import os, tempfile
+        root = os.path.dirname(os.path.dirname(__file__))
+        flat = {c: {"2026-01-01": D(1)} for c in ("EUR", "PLN", "CHF", "GBP")}
+        with tempfile.TemporaryDirectory() as out:
+            trades, pnl, anoms = core.run(os.path.join(root, "data"), out, rates=flat)
+        reasons = sorted(a["reason"] for a in anoms)
+        self.assertEqual(len(trades), 159)
+        self.assertEqual(reasons.count("duplicate"), 6)
+        self.assertEqual(reasons.count("sell_exceeds_holdings"), 1)
+        self.assertEqual(len(reasons), 14)
+
+
 if __name__ == "__main__":
     unittest.main()
