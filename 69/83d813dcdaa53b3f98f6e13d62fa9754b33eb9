@@ -1,0 +1,19 @@
+README.md
+  s_5dbca46b864b52::t_f72c182d5703f1 8
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "6983d813dcdaa53b3f98f6e13d62fa9754b33eb9",
+  "prompts": {},
+  "sessions": {
+    "s_5dbca46b864b52": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "f54215c4-f197-46d0-94a8-1713142492ca",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Irina Kopt <iryna.kopts@itechart-group.com>"
+    }
+  }
+}
