@@ -1,0 +1,33 @@
+.gitignore
+  s_5dbca46b864b52::t_6682889a2a5b96 1-2
+NOTES.md
+  s_5dbca46b864b52::t_a6417bfaf1b588 1-19
+README.md
+  s_5dbca46b864b52::t_6931ac27d4b97a 1-9
+ledger/__main__.py
+  s_5dbca46b864b52::t_7ecbc1b1716188 1-16
+ledger/core.py
+  s_5dbca46b864b52::t_4e605644eca1f6 1-137
+ledger/fx.py
+  s_5dbca46b864b52::t_cd3440fa31b835 1-44
+ledger/parsing.py
+  s_5dbca46b864b52::t_7c06bbb4cda18a 1-153
+tests/test_ledger.py
+  s_5dbca46b864b52::t_1974c3a5ca2712 1-81
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "b0583d70a52a21b6743e39e51a59c16171508abd",
+  "prompts": {},
+  "sessions": {
+    "s_5dbca46b864b52": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "f54215c4-f197-46d0-94a8-1713142492ca",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Irina Kopt <iryna.kopts@itechart-group.com>"
+    }
+  }
+}
