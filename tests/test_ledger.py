@@ -1,0 +1,81 @@
+import unittest
+from datetime import date, datetime, timedelta, timezone
+from decimal import Decimal as D
+
+from ledger import core, fx, parsing
+
+
+def trade(tid, side, qty, price_usd, fee=0, ticker="X", dt=None, price=None):
+    dt = dt or datetime(2026, 1, 1, tzinfo=timezone.utc)
+    return {"trade_id": tid, "broker": "A", "dt": dt, "ticker": ticker, "side": side,
+            "quantity": D(qty), "price": D(price or price_usd), "price_usd": D(price_usd),
+            "fee_usd": D(fee), "source_file": "f", "source_row": 1, "raw": "r"}
+
+
+class ParsingTests(unittest.TestCase):
+    def test_numbers(self):
+        self.assertEqual(parsing.parse_number("1 179,46", decimal_comma=True), D("1179.46"))
+        self.assertEqual(parsing.parse_number("1,234.5"), D("1234.5"))
+        with self.assertRaises(ValueError):
+            parsing.parse_number("1O")
+
+    def test_sides(self):
+        self.assertEqual([parsing.parse_side(s) for s in ("buy", "B", " Sell ", "S", "hold")],
+                         ["BUY", "BUY", "SELL", "SELL", None])
+
+    def test_invalid_reasons(self):
+        dt = datetime(2026, 1, 1, tzinfo=timezone.utc)
+        def reason(**kw):
+            args = dict(dt=dt, ticker="AAPL", side="BUY", currency="USD", qty="1", price="1", fee="0")
+            args.update(kw)
+            _, a = parsing.build_trade("A", "f", 2, "raw", args["dt"], args["ticker"], args["side"],
+                                       args["currency"], args["qty"], args["price"], args["fee"])
+            return a and a["reason"]
+        self.assertEqual(reason(dt=None), "bad_date")
+        self.assertEqual(reason(ticker=" "), "missing_ticker")
+        self.assertEqual(reason(side="x"), "bad_side")
+        self.assertEqual(reason(currency="XYZ"), "unknown_currency")
+        self.assertEqual(reason(qty="1O"), "unparseable_number")
+        self.assertEqual(reason(qty="0"), "non_positive_quantity")
+        self.assertEqual(reason(price="-5"), "non_positive_price")
+        self.assertIsNone(reason())
+
+
+class FifoTests(unittest.TestCase):
+    def test_fifo_and_fees(self):
+        ts = [trade("1", "BUY", 10, 100, fee=1), trade("2", "BUY", 10, 110, fee=1),
+              trade("3", "SELL", 15, 120, fee=2)]
+        rows, anoms = core.compute_pnl(ts)
+        r = rows[0]
+        # 10*(120-100) + 5*(120-110) = 250, minus fees 4
+        self.assertEqual(r["realized_pnl_usd"], "246.00")
+        self.assertEqual((r["open_quantity"], r["quantity_sold"], r["fees_usd"]), ("5", "15", "4.00"))
+        self.assertEqual(anoms, [])
+
+    def test_sell_exceeds_holdings(self):
+        rows, anoms = core.compute_pnl([trade("1", "BUY", 5, 10), trade("2", "SELL", 8, 12)])
+        self.assertEqual(rows[0]["realized_pnl_usd"], "10.00")
+        self.assertEqual(rows[0]["open_quantity"], "0")
+        self.assertEqual(rows[0]["quantity_sold"], "8")
+        self.assertEqual([a["reason"] for a in anoms], ["sell_exceeds_holdings"])
+
+
+class DedupeAndFxTests(unittest.TestCase):
+    def test_duplicate_within_one_second(self):
+        t0 = datetime(2026, 1, 1, 12, tzinfo=timezone.utc)
+        a = trade("1", "BUY", 10, 5, dt=t0)
+        b = trade("2", "BUY", 10, 5, dt=t0 + timedelta(seconds=1))
+        c = trade("3", "BUY", 10, 5, dt=t0 + timedelta(seconds=2))
+        d = trade("4", "BUY", 15, 5, dt=t0)
+        kept, dups = core.dedupe([a, b, c, d])
+        self.assertEqual([t["trade_id"] for t in kept], ["1", "3", "4"])
+        self.assertEqual(dups[0]["reason"], "duplicate")
+
+    def test_fx_falls_back_to_earlier_date(self):
+        rates = {"EUR": {"2026-04-03": D("1.1"), "2026-04-06": D("1.2")}}
+        self.assertEqual(fx.lookup(rates, "EUR", date(2026, 4, 5)), (D("1.1"), "2026-04-03"))
+        self.assertEqual(fx.lookup(rates, "USD", date(2026, 4, 5)), (D(1), "2026-04-05"))
+
+
+if __name__ == "__main__":
+    unittest.main()
