@@ -1,0 +1,37 @@
+data/broker_a.csv
+  s_502bf62acd410c::t_0f84dbab9ddc4a 1-66
+data/broker_b.csv
+  s_502bf62acd410c::t_b688db7ec10eea 1-55
+data/broker_c.json
+  s_502bf62acd410c::t_b47900626bf8ca 1-647
+output/anomalies.csv
+  s_5dbca46b864b52::t_37a023a34d71aa 1-15
+output/ledger.csv
+  s_5dbca46b864b52::t_3de3bacf51356c 1-160
+output/pnl.csv
+  s_5dbca46b864b52::t_eba5e87f55566a 1-11
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "b23e362ba71bc8e5263c76b71852b8d59dfcf997",
+  "prompts": {},
+  "sessions": {
+    "s_502bf62acd410c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "965f3a3a-d79b-4efa-9e25-7b6b94c374bc",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Irina Kopt <iryna.kopts@itechart-group.com>"
+    },
+    "s_5dbca46b864b52": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "f54215c4-f197-46d0-94a8-1713142492ca",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Irina Kopt <iryna.kopts@itechart-group.com>"
+    }
+  }
+}
