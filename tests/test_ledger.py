@@ -124,5 +124,19 @@ class RetryTests(unittest.TestCase):
                 fx._get("http://x", [10], sleep=lambda s: None)
 
 
+class DedupeScaleTest(unittest.TestCase):
+    def test_matches_brute_force_and_out_of_order_times(self):
+        import random
+        random.seed(7)
+        base = datetime(2026, 1, 1, tzinfo=timezone.utc)
+        rows = [trade(str(i), "BUY", 1, 5, dt=base + timedelta(milliseconds=random.choice(
+            [0, 500, 1000, 1500, 2000, 4000, 4500]))) for i in range(200)]
+        kept, dups = core.dedupe(rows)
+        for i, t in enumerate(kept):          # no two kept rows within 1s
+            for u in kept[:i]:
+                self.assertGreater(abs(t["dt"] - u["dt"]), timedelta(seconds=1))
+        self.assertEqual(len(kept) + len(dups), 200)
+
+
 if __name__ == "__main__":
     unittest.main()

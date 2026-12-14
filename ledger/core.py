@@ -1,4 +1,5 @@
 """Dedup, FX conversion, FIFO P&L and output writing."""
+import bisect
 import csv
 import os
 from collections import defaultdict, deque
@@ -27,18 +28,22 @@ def plain(d):
 
 
 def dedupe(trades):
-    """Keep first of each duplicate group (file order); return (kept, anomalies)."""
+    """Keep first of each duplicate group (file order); return (kept, anomalies).
+
+    Kept timestamps are indexed per (broker, ticker, side, quantity, price) in a
+    sorted list, so each row only checks its nearest neighbours: O(n log n)."""
+    seen = defaultdict(list)
     kept, anomalies = [], []
+    window = timedelta(seconds=1)
     for t in trades:
-        dup = any(
-            k["broker"] == t["broker"] and k["ticker"] == t["ticker"] and k["side"] == t["side"]
-            and k["quantity"] == t["quantity"] and k["price"] == t["price"]
-            and abs(k["dt"] - t["dt"]) <= timedelta(seconds=1)
-            for k in kept)
-        if dup:
+        times = seen[(t["broker"], t["ticker"], t["side"], t["quantity"], t["price"])]
+        i = bisect.bisect_left(times, t["dt"])
+        near = times[max(i - 1, 0):i + 1]
+        if any(abs(k - t["dt"]) <= window for k in near):
             anomalies.append({"source_file": t["source_file"], "source_row": t["source_row"],
                               "reason": "duplicate", "raw": t["raw"]})
         else:
+            times.insert(i, t["dt"])
             kept.append(t)
     return kept, anomalies
 
