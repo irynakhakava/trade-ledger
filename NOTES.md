@@ -10,9 +10,10 @@
 - P&L uses unrounded `price_usd`/`fee_usd`. Broker A and B trades of the same ticker (AAPL) share one FIFO queue, as specified. `AAPL.US` is quoted in EUR in broker B, so it is converted at the EUR rate.
 - Anomalies are sorted by source_file, source_row, reason. `sell_exceeds_holdings` rows stay in the ledger (one: TSLA, C row 13).
 
+- FX HTTP calls retry with exponential backoff on network errors, 429 and 5xx; retries share the 10-call budget per run. 4xx errors are not retried.
+
 ## Next
 - Property tests for parsing, a golden-file test on the sample data, offline fixture for FX.
-- Retry/backoff for Frankfurter (it already fails with a clear message when unreachable and uncached).
 - Configurable validation-reason priority and per-broker schema mapping.
 
 ## Time spent

@@ -11,7 +11,7 @@ def main():
     a = p.parse_args()
     try:
         trades, pnl, anomalies = run(a.input, a.out, cache_path=a.fx_cache)
-    except (OSError, LookupError) as e:
+    except (OSError, LookupError, ConnectionError) as e:
         raise SystemExit(f"error: {e} (FX rates need network access to api.frankfurter.dev unless cached)")
     print(f"ledger: {len(trades)} trades, {len(pnl)} tickers, {len(anomalies)} anomalies -> {a.out}/")
 

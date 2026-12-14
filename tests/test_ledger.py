@@ -92,5 +92,37 @@ class EndToEndTest(unittest.TestCase):
         self.assertEqual(len(reasons), 14)
 
 
+class RetryTests(unittest.TestCase):
+    def test_retries_then_succeeds_and_respects_budget(self):
+        import io, urllib.error
+        from unittest import mock
+        calls = []
+        def fake(req, timeout=0):
+            calls.append(1)
+            if len(calls) < 3:
+                raise urllib.error.HTTPError(req.full_url, 503, "x", {}, None)
+            return io.BytesIO(b"ok")
+        with mock.patch("urllib.request.urlopen", fake):
+            self.assertEqual(fx._get("http://x", [10], sleep=lambda s: None), "ok")
+        self.assertEqual(len(calls), 3)
+        calls.clear()
+        def always(req, timeout=0):
+            calls.append(1)
+            raise urllib.error.URLError("down")
+        with mock.patch("urllib.request.urlopen", always):
+            with self.assertRaises(ConnectionError):
+                fx._get("http://x", [4], sleep=lambda s: None)
+        self.assertEqual(len(calls), 4)
+
+    def test_client_error_not_retried(self):
+        import urllib.error
+        from unittest import mock
+        def nf(req, timeout=0):
+            raise urllib.error.HTTPError(req.full_url, 404, "x", {}, None)
+        with mock.patch("urllib.request.urlopen", nf):
+            with self.assertRaises(urllib.error.HTTPError):
+                fx._get("http://x", [10], sleep=lambda s: None)
+
+
 if __name__ == "__main__":
     unittest.main()
