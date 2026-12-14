@@ -1,0 +1,23 @@
+NOTES.md
+  s_5dbca46b864b52::t_90328f21cdaeb5 15-16
+ledger/core.py
+  s_5dbca46b864b52::t_db565e5ea285eb 2,31-35,37,39-42,46
+tests/test_ledger.py
+  s_5dbca46b864b52::t_031b85a72b82ce 127-140
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "c739930e0b3cef442023573f8bff6b77f4f3babd",
+  "prompts": {},
+  "sessions": {
+    "s_5dbca46b864b52": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "f54215c4-f197-46d0-94a8-1713142492ca",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "irynakhakava <iryna.khakava@gmail.com>"
+    }
+  }
+}
