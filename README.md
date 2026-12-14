@@ -5,5 +5,5 @@ Merges three broker exports (A: US CSV, B: EU CSV, C: JSON) into a USD ledger wi
 - Put `broker_a.csv`, `broker_b.csv`, `broker_c.json` in `data/`.
 - Run: `python -m ledger --input data/ --out output/`
 - Outputs: `ledger.csv`, `pnl.csv`, `anomalies.csv`. FX responses are cached in `.cache/fx.json`.
-- Tests: `python -m unittest -q`
+- Tests: `python -m unittest discover -s tests -t .`
 - Assumptions and next steps: see NOTES.md
